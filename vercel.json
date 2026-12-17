@@ -1,0 +1,19 @@
+{
+  "$schema":"https://openapi.vercel.sh/vercel.json",
+  "framework":null,
+  "outputDirectory":"public",
+  "headers":[
+    {"source":"/(.*)","headers":[
+      {"key":"X-Content-Type-Options","value":"nosniff"},
+      {"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},
+      {"key":"Content-Security-Policy","value":"base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests"}
+    ]}
+  ],
+  "rewrites":[
+    {"source":"/contact.php","destination":"/api/forms"},
+    {"source":"/mail.php","destination":"/api/forms?career=1"},
+    {"source":"/solution-tcm.html","destination":"/sectors-water.html"},
+    {"source":"/solution-ewds.html","destination":"/sectors-transport.html"},
+    {"source":"/solution-bigdata.html","destination":"/index.html"}
+  ]
+}

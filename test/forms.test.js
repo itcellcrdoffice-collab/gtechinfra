@@ -11,7 +11,7 @@ const contact = new URLSearchParams({name:'Tester',email:'tester@example.org',co
 test('All public HTML pages and local links are present',()=>{
   const config = JSON.parse(fs.readFileSync('vercel.json'));
   const pages = fs.readdirSync('public').filter(f=>f.endsWith('.html'));
-  assert.equal(pages.length,13);
+  assert.equal(pages.length,15);
   for(const page of pages){
     const text = fs.readFileSync('public/'+page,'utf8').replace(/<!--[\s\S]*?-->/g,'');
     assert.doesNotMatch(text,/<form [^>]*action="(?!\/api\/forms)/);
@@ -58,12 +58,26 @@ test('Simulate provider rejection, accepted enquiries and career submissions',as
   assert.equal(provider.mock.callCount(),3);
 });
 
-test('Portfolio has 18 distinct project records in the correct sectors',()=>{
+test('Portfolio has 33 distinct project records in the correct sectors',()=>{
   const html=fs.readFileSync('public/projects.html','utf8');
   const cards=[...html.matchAll(/<article class="work [^"]+" data-group="(\d)" id="([^"]+)">([\s\S]*?)<\/article>/g)];
-  assert.equal(new Set(cards.map(m=>m[2])).size,18);
-  assert.deepEqual(['0','1','2','3'].map(id=>cards.filter(m=>m[1]===id).length),[12,4,1,1]);
+  assert.equal(new Set(cards.map(m=>m[2])).size,33);
+  assert.deepEqual(['0','1','2','3'].map(id=>cards.filter(m=>m[1]===id).length),[18,12,1,2]);
   for(const card of cards) assert.match(card[3],/<div class="brief" hidden><h3>.+<\/h3>.*<p>.+<\/p>/);
   assert.match(cards.find(m=>m[1]==='2')[3],/Ambedkar/);
   assert.match(cards.find(m=>m[1]==='3')[3],/Smart Waste/);
+});
+
+test('Resources, legal links and published staff profiles',()=>{
+  const page=name=>fs.readFileSync('public/'+name+'.html','utf8');
+  const resources=page('resources');
+  const files=[...resources.matchAll(/href="(policies\/[^"]+\.pdf)"/g)];
+  assert.equal(new Set(files.map(m=>m[1])).size,12);
+  for(const [,file] of files) assert.equal(fs.readFileSync('public/'+file).toString('ascii',0,5),'%PDF-');
+  assert.equal(resources.split('<main>')[1].split('</main>')[0].match(/<summary>/g).length,3);
+  assert.equal(page('about-us').match(/<article>/g).length,17);
+  for(const file of fs.readdirSync('public').filter(f=>f.endsWith('.html'))){
+    const html=fs.readFileSync('public/'+file,'utf8');
+    for(const path of ['privacy-policy','copyright-notice','resources']) assert.ok(html.includes('href="'+path+'.html"'),file);
+  }
 });

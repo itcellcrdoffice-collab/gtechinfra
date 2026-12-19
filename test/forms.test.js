@@ -58,14 +58,22 @@ test('Simulate provider rejection, accepted enquiries and career submissions',as
   assert.equal(provider.mock.callCount(),3);
 });
 
-test('Portfolio has 33 distinct project records in the correct sectors',()=>{
+test('Brochure sectors and project details follow the published sequence',()=>{
   const html=fs.readFileSync('public/projects.html','utf8');
-  const cards=[...html.matchAll(/<article class="work [^"]+" data-group="(\d)" id="([^"]+)">([\s\S]*?)<\/article>/g)];
-  assert.equal(new Set(cards.map(m=>m[2])).size,33);
-  assert.deepEqual(['0','1','2','3'].map(id=>cards.filter(m=>m[1]===id).length),[18,12,1,2]);
+  const groups=html.split('<details class="sector-group"').slice(1);
+  const titles=['Blue Economy','Environment and Urban Infra Management','Tunnels, Bridges &amp; Structures','Dams, Dykes &amp; Hydraulic Structures','Telecom Infrastructure','Structural Health Monitoring','Renewable Energy','Water Resource Engineering','Structures'];
+  assert.deepEqual(groups.map(g=>g.match(/<span>(.*?)<\/span>/)[1]),titles);
+  const cards=[...html.matchAll(/<article class="work entry" data-group="(\d)" id="([^"]+)">([\s\S]*?)<\/article>/g)];
+  const ids=new Set(cards.map(m=>m[2]));
+  assert.equal(cards.length,35);
+  assert.equal(ids.size,35);
+  assert.deepEqual(groups.map((g,i)=>cards.filter(c=>Number(c[1])===i+1).length),[1,8,9,2,1,1,1,7,5]);
+  for(const [,ref] of html.matchAll(/data-ref="([^"]+)"/g)) assert.ok(ids.has(ref));
   for(const card of cards) assert.match(card[3],/<div class="brief" hidden><h3>.+<\/h3>.*<p>.+<\/p>/);
-  assert.match(cards.find(m=>m[1]==='2')[3],/Ambedkar/);
-  assert.match(cards.find(m=>m[1]==='3')[3],/Smart Waste/);
+  for(const name of ['Damanganga','Polavaram','Buckingham','Kalpasar','Mulund','BharatNet']){
+    const item=cards.find(c=>c[3].split('</strong>')[0].includes(name));
+    assert.ok(item[3].split('class="brief"')[1].includes(name));
+  }
 });
 
 test('Resources, legal links and published staff profiles',()=>{
@@ -80,4 +88,18 @@ test('Resources, legal links and published staff profiles',()=>{
     const html=fs.readFileSync('public/'+file,'utf8');
     for(const path of ['privacy-policy','copyright-notice','resources']) assert.ok(html.includes('href="'+path+'.html"'),file);
   }
+});
+test('Brochure photos, services and clients are included in the review pages',()=>{
+  const read=name=>fs.readFileSync('public/'+name+'.html','utf8');
+  const about=read('about-us'),projects=read('projects'),home=read('index');
+  for(const page of [about,home]){
+    assert.equal(page.split('class="service-grid">')[1].split('</div></div>')[0].match(/<strong>/g).length,8);
+  }
+  for(const key of ['amit','manisha'])assert.ok(about.includes('images/brochure/'+key+'.webp'));
+  assert.equal(projects.match(/class="sector-visual /g).length,9);
+  assert.doesNotMatch(projects,/class="client-list"|id="clients"/);
+  assert.ok(!about.includes('projects.html#clients'));
+  const logos=[...home.split('class="wrap partners"')[1].split('</main>')[0].matchAll(/src="(images\/brochure\/[^"]+)"/g)];
+  assert.equal(new Set(logos.map(m=>m[1])).size,21);
+  for(const [,src] of logos)assert.ok(home.includes(src));
 });

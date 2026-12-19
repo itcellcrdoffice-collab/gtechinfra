@@ -42,26 +42,48 @@ if(one('.scene')){
 }
 if (one('.portfolio')) {
   const works = all('.work');
-  const filters = all('[data-filter]');
   const search = one('#portfolio-search');
   const modal = one('#project-info');
-  let sector = '-1';
-  function filter() {
-    const words = search.value.toLowerCase().trim().split(/\s+/);
-    let count = 0;
-    for(const work of works) {
-      const text = work.textContent.toLowerCase();
-      work.hidden = (sector !== '-1' && work.dataset.group !== sector) ||
-        !words.every(word => text.includes(word));
-      if (!work.hidden) count++;
-    }
-    filters.forEach(b=>b.setAttribute('aria-pressed', b.dataset.filter === sector));
-    one('#total').textContent = count + (count === 1 ? ' project' : ' projects');
-    one('#empty').hidden = count > 0;
+  const groups = all('.sector-group');
+  const selector = one('#sector-select');
+  const toggle = one('.toggle-groups');
+  const visible = () => groups.filter(g => !g.hidden);
+  const target = el => el.dataset.ref ? document.getElementById(el.dataset.ref) : el;
+  function updateToggle() {
+    const shown = visible();
+    toggle.hidden = !shown.length;
+    toggle.textContent = shown.every(g=>g.open) ? 'Collapse all' : 'Expand all';
   }
-  filters.forEach(b=>b.onclick=()=>{sector=b.dataset.filter; filter()});
+  function filter() {
+    const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const found = new Set();
+    for (const group of groups) {
+      const selected = !selector.value || selector.value === group.dataset.number;
+      const context = group.querySelector('summary').textContent+' '+group.querySelector('p').textContent;
+      let matches = 0;
+      for (const row of group.querySelectorAll('.work, .related')) {
+        const work = target(row);
+        const text = (context+' '+work.textContent).toLowerCase();
+        row.hidden = !selected || !words.every(w=>text.includes(w));
+        if (!row.hidden) {found.add(work); matches++}
+      }
+      group.hidden = !matches;
+      group.open = !!matches && (!!words.length || !!selector.value || group === groups[0]);
+    }
+    one('#total').textContent = found.size + (found.size === 1 ? ' project' : ' projects');
+    one('#empty').hidden = found.size > 0;
+    updateToggle();
+  }
+  groups.forEach(g=>g.ontoggle=updateToggle);
+  toggle.onclick=()=>{
+    const open=visible().some(g=>!g.open);
+    visible().forEach(g=>g.open=open);
+    updateToggle();
+  };
+  selector.onchange=filter;
   search.oninput=filter;
-  one('#empty button').onclick=()=>{sector='-1';search.value='';filter();search.focus()};
+  one('#empty button').onclick=()=>{selector.value='';search.value='';filter();search.focus()};
+  all('.related').forEach(b=>b.onclick=()=>openWork(target(b)));
   function openWork(work) {
     modal.querySelector('.kicker').textContent = work.querySelector('.work-label').textContent;
     one('#work-title').textContent = work.querySelector('strong').textContent;
@@ -71,8 +93,8 @@ if (one('.portfolio')) {
   }
   works.forEach(work=>work.querySelector('button').onclick=()=>openWork(work));
   const linked = works.find(work=>'#'+work.id === location.hash);
-  if(linked)openWork(linked);
   filter();
+  if(linked){linked.closest("details").open=true;openWork(linked)}
 }
 // Keep the partner strip scrollable by hand, including with reduced motion.
 const partners = one('.partners');

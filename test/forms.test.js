@@ -11,7 +11,7 @@ const contact = new URLSearchParams({name:'Tester',email:'tester@example.org',co
 test('All public HTML pages and local links are present',()=>{
   const config = JSON.parse(fs.readFileSync('vercel.json'));
   const pages = fs.readdirSync('public').filter(f=>f.endsWith('.html'));
-  assert.equal(pages.length,15);
+  assert.equal(pages.length,24);
   for(const page of pages){
     const text = fs.readFileSync('public/'+page,'utf8').replace(/<!--[\s\S]*?-->/g,'');
     assert.doesNotMatch(text,/<form [^>]*action="(?!\/api\/forms)/);
@@ -83,7 +83,11 @@ test('Resources, legal links and published staff profiles',()=>{
   assert.equal(new Set(files.map(m=>m[1])).size,12);
   for(const [,file] of files) assert.equal(fs.readFileSync('public/'+file).toString('ascii',0,5),'%PDF-');
   assert.equal(resources.split('<main>')[1].split('</main>')[0].match(/<summary>/g).length,3);
-  assert.equal(page('about-us').match(/<article>/g).length,17);
+  for(const [name,count] of Object.entries({'our-teams':15,'technical-experts':9,'core-team':6,'our-leadership':2})){
+    const html=page(name);
+    assert.equal(html.match(/<article>/g).length,count);
+    assert.equal(html.match(/<summary><span>View profile<\/span><\/summary>/g).length,count);
+  }
   for(const file of fs.readdirSync('public').filter(f=>f.endsWith('.html'))){
     const html=fs.readFileSync('public/'+file,'utf8');
     for(const path of ['privacy-policy','copyright-notice','resources']) assert.ok(html.includes('href="'+path+'.html"'),file);
@@ -92,10 +96,10 @@ test('Resources, legal links and published staff profiles',()=>{
 test('Brochure photos, services and clients are included in the review pages',()=>{
   const read=name=>fs.readFileSync('public/'+name+'.html','utf8');
   const about=read('about-us'),projects=read('projects'),home=read('index');
-  for(const page of [about,home]){
+  for(const page of [read("our-services"),home]){
     assert.equal(page.split('class="service-grid">')[1].split('</div></div>')[0].match(/<strong>/g).length,8);
   }
-  for(const key of ['amit','manisha'])assert.ok(about.includes('images/brochure/'+key+'.webp'));
+  for(const key of ['amit','manisha'])assert.ok(read('our-leadership').includes('images/brochure/'+key+'.webp'));
   assert.equal(projects.match(/class="sector-visual /g).length,9);
   assert.doesNotMatch(projects,/class="client-list"|id="clients"/);
   assert.ok(!about.includes('projects.html#clients'));

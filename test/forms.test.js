@@ -85,8 +85,12 @@ test('Resources, legal links and published staff profiles',()=>{
   assert.equal(resources.split('<main>')[1].split('</main>')[0].match(/<summary>/g).length,3);
   for(const [name,count] of Object.entries({'our-teams':15,'technical-experts':9,'core-team':6,'our-leadership':2})){
     const html=page(name);
+    assert.doesNotMatch(html,/Sanjay Sharma|Madhuri Kandalkar/i);
     assert.equal(html.match(/<article>/g).length,count);
-    assert.equal(html.match(/<summary><span>View profile<\/span><\/summary>/g).length,count);
+    const hasDirector = name === "our-teams" || name === "core-team";
+    if(hasDirector) assert.match(html,/Mr[.] Ambuj Nayan[\s\S]*?<\/article><article><img src="images\/team\/director-technical.png"/);
+    if(name === "our-teams" || name === "technical-experts") assert.ok(html.includes("<h3>Pravin Dubey</h3>"));
+    assert.equal(html.match(/<summary><span>View profile<\/span><\/summary>/g).length,count - Number(hasDirector));
   }
   for(const file of fs.readdirSync('public').filter(f=>f.endsWith('.html'))){
     const html=fs.readFileSync('public/'+file,'utf8');
@@ -106,4 +110,12 @@ test('Brochure photos, services and clients are included in the review pages',()
   const logos=[...home.split('class="wrap partners"')[1].split('</main>')[0].matchAll(/src="(images\/brochure\/[^"]+)"/g)];
   assert.equal(new Set(logos.map(m=>m[1])).size,21);
   for(const [,src] of logos)assert.ok(home.includes(src));
+});
+
+test('Home and Who We Are share the complete approved milestones',()=>{
+  const timeline = page => fs.readFileSync('public/'+page+'.html','utf8').match(/<ol class="journey">[\s\S]*?<\/ol>/)[0];
+  const section = timeline('index');
+  assert.equal(section,timeline('who-we-are'));
+  assert.deepEqual([...section.matchAll(/datetime="(\d+)"/g)].map(m=>Number(m[1])),[2026,2025,2024,2022,2021,2020,2019,2018,2017,2016,2015]);
+  for(const key of ['IIT Madras','NHIDCL','BharatNet','Blue Economy','Sudarshan Setu']) assert.ok(section.includes(key));
 });

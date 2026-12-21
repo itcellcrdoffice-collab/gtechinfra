@@ -10,9 +10,10 @@ body{margin:0;color:var(--ink);font:16px/1.6 "Segoe UI",Arial,sans-serif}
 .bar,.bar nav,.line,.buttons,.controls,.meter,.person{display:flex;align-items:center;gap:25px}
 .bar,.line{justify-content:space-between}
 .bar{height:82px}
-.fresh .brand{display:inline-flex;align-items:center;font-size:26px;letter-spacing:-1.25px;font-weight:750;white-space:nowrap}
-.brand b{color:#3861bc;letter-spacing:-1.1px;margin-left:5px}
-.brand span{width:49px;height:48px;background:url(../images/logo.png) left center/auto 45px no-repeat;margin-right:6px}
+.fresh .brand{display:inline-flex;align-items:center;max-width:100%;min-width:0}
+.brand img{display:block;width:100%;height:auto;filter:brightness(1.04)}
+.bar .brand{width:clamp(210px,22vw,312px)}
+.columns .brand{width:min(100%,288px);background:white;padding:9px 12px;border-radius:7px;box-sizing:border-box}
 .bar nav{gap:clamp(22px,3vw,52px);font-size:15px;font-weight:600}
 .bar nav [aria-current]{color:#c54a10}
 .bar details{position:relative}
@@ -115,8 +116,7 @@ dialog::backdrop{background:#031526bc}
 @media(max-width:650px){
  .wrap{width:89%}
  .bar{height:66px;gap:10px}
- .fresh .brand{font-size:20px}
- .brand span{width:34px;background-size:auto 32px;margin-right:4px}
+ .bar .brand{width:min(66vw,252px)}
  .bar .action{font-size:13px;padding:8px 12px}
  .bar .action svg,.meter{display:none}
  .stage{min-height:clamp(570px,77svh,700px)}

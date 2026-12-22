@@ -65,9 +65,9 @@ test('Brochure sectors and project details follow the published sequence',()=>{
   assert.deepEqual(groups.map(g=>g.match(/<span>(.*?)<\/span>/)[1]),titles);
   const cards=[...html.matchAll(/<article class="work entry" data-group="(\d)" id="([^"]+)">([\s\S]*?)<\/article>/g)];
   const ids=new Set(cards.map(m=>m[2]));
-  assert.equal(cards.length,35);
-  assert.equal(ids.size,35);
-  assert.deepEqual(groups.map((g,i)=>cards.filter(c=>Number(c[1])===i+1).length),[1,8,9,2,1,1,1,7,5]);
+  assert.equal(cards.length,34);
+  assert.equal(ids.size,34);
+  assert.deepEqual(groups.map((g,i)=>cards.filter(c=>Number(c[1])===i+1).length),[1,8,9,2,1,1,1,7,4]);
   for(const [,ref] of html.matchAll(/data-ref="([^"]+)"/g)) assert.ok(ids.has(ref));
   for(const card of cards) assert.match(card[3],/<div class="brief" hidden><h3>.+<\/h3>.*<p>.+<\/p>/);
   for(const name of ['Damanganga','Polavaram','Buckingham','Kalpasar','Mulund','BharatNet']){

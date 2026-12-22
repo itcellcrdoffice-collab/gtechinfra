@@ -80,9 +80,9 @@ test('Resources, legal links and published staff profiles',()=>{
   const page=name=>fs.readFileSync('public/'+name+'.html','utf8');
   const resources=page('resources');
   const files=[...resources.matchAll(/href="(policies\/[^"]+\.pdf)"/g)];
-  assert.equal(new Set(files.map(m=>m[1])).size,12);
+  assert.equal(new Set(files.map(m=>m[1])).size,15);
   for(const [,file] of files) assert.equal(fs.readFileSync('public/'+file).toString('ascii',0,5),'%PDF-');
-  assert.equal(resources.split('<main>')[1].split('</main>')[0].match(/<summary>/g).length,3);
+  assert.equal((resources.split('<main>')[1].split('</main>')[0].match(/<summary>/g)||[]).length,0);
   for(const [name,count] of Object.entries({'our-teams':15,'technical-experts':9,'core-team':6,'our-leadership':2})){
     const html=page(name);
     assert.doesNotMatch(html,/Sanjay Sharma|Madhuri Kandalkar/i);

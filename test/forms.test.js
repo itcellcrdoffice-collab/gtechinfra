@@ -87,10 +87,10 @@ test('Resources, legal links and published staff profiles',()=>{
     const html=page(name);
     assert.doesNotMatch(html,/Sanjay Sharma|Madhuri Kandalkar/i);
     assert.equal(html.match(/<article>/g).length,count);
-    const hasDirector = name === "our-teams" || name === "core-team";
-    if(hasDirector) assert.match(html,/Mr[.] Ambuj Nayan[\s\S]*?<\/article><article><img src="images\/team\/director-technical.png"/);
+    const hasCoreTeam = name === "our-teams" || name === "core-team";
+    if(hasCoreTeam) assert.match(html,/Mr[.] Ambuj Nayan[\s\S]*?<\/article><article><img src="images\/team\/director-technical.png"[^>]*><div class="identity"><h3>Mr[.] Shivendra Kumar<\/h3><div class="role">Advisor \(Technical - Tunnels\)/);
     if(name === "our-teams" || name === "technical-experts") assert.ok(html.includes("<h3>Pravin Dubey</h3>"));
-    assert.equal(html.match(/<summary><span>View profile<\/span><\/summary>/g).length,count - Number(hasDirector));
+    assert.equal(html.match(/<summary><span>View profile<\/span><\/summary>/g).length,count);
   }
   for(const file of fs.readdirSync('public').filter(f=>f.endsWith('.html'))){
     const html=fs.readFileSync('public/'+file,'utf8');

@@ -107,9 +107,14 @@ test('Brochure photos, services and clients are included in the review pages',()
   assert.equal(projects.match(/class="sector-visual /g).length,9);
   assert.doesNotMatch(projects,/class="client-list"|id="clients"/);
   assert.ok(!about.includes('projects.html#clients'));
-  const logos=[...home.split('class="wrap partners"')[1].split('</main>')[0].matchAll(/src="(images\/brochure\/[^"]+)"/g)];
-  assert.equal(new Set(logos.map(m=>m[1])).size,21);
-  for(const [,src] of logos)assert.ok(home.includes(src));
+  const strip=home.split('class="wrap partners"')[1].split('</main>')[0];
+  const logos=[...strip.matchAll(/<img [^>]*src="(images\/[^"]+)"/g)].map(m=>m[1]);
+  assert.equal(logos.length,34);
+  assert.equal(new Set(logos).size,34);
+  assert.equal(logos.filter(src=>src.startsWith('images/brochure/')).length,21);
+  assert.ok(logos.includes('images/dmrc.png'));
+  assert.deepEqual(logos.slice(27),["images/clients/morth.png","images/clients/pwd-daman-diu.png","images/clients/uusdip.png","images/clients/gpm.jpeg","images/clients/hi-tech-agro.png","images/clients/rithwik.png","images/clients/universal-mep.png"]);
+  for(const src of logos)assert.ok(fs.existsSync('public/'+src));
 });
 
 test('Home and Who We Are share the complete approved milestones',()=>{

@@ -117,10 +117,11 @@ test('Brochure photos, services and clients are included in the review pages',()
   for(const src of logos)assert.ok(fs.existsSync('public/'+src));
 });
 
-test('Home and Who We Are share the complete approved milestones',()=>{
-  const timeline = page => fs.readFileSync('public/'+page+'.html','utf8').match(/<ol class="journey">[\s\S]*?<\/ol>/)[0];
-  const section = timeline('index');
-  assert.equal(section,timeline('who-we-are'));
+test('Home shows the complete approved milestones and Who We Are omits them',()=>{
+  const home = fs.readFileSync('public/index.html','utf8');
+  const who = fs.readFileSync('public/who-we-are.html','utf8');
+  const section = home.match(/<ol class="journey">[\s\S]*?<\/ol>/)[0];
+  assert.doesNotMatch(who,/id="milestones"|class="journey"/);
   assert.deepEqual([...section.matchAll(/datetime="(\d+)"/g)].map(m=>Number(m[1])),[2026,2025,2024,2022,2021,2020,2019,2018,2017,2016,2015]);
   for(const key of ['IIT Madras','NHIDCL','BharatNet','Blue Economy','Sudarshan Setu']) assert.ok(section.includes(key));
 });
